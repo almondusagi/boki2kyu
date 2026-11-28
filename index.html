@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b365d">
+<meta name="apple-mobile-web-app-title" content="簿記2級CBT">
+<link rel="manifest" href="./manifest.json">
+<title>日商簿記2級 CBT模擬試験</title>
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.png">
+<style>
+  :root {
+    --primary: #1b365d;
+    --primary-light: #2c5282;
+    --accent: #d97706;
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --success: #15803d;
+    --danger: #b91c1c;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    height: 100dvh; width: 100vw;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* Header */
+  header {
+    background: var(--primary); color: #fff;
+    padding: 8px 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+    z-index: 20; flex-shrink: 0; gap: 6px;
+  }
+  .brand-area {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+  }
+  .brand-icon {
+    width: 28px; height: 28px; flex-shrink: 0;
+  }
+  .header-title {
+    font-size: 0.95rem; font-weight: bold;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .header-sub {
+    font-size: 0.7rem; color: #cbd5e1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .header-controls {
+    display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .timer-group {
+    display: flex; align-items: center; gap: 4px;
+    background: #0f172a; padding: 3px 7px; border-radius: 6px; border: 1px solid #334155;
+  }
+  .timer-box {
+    font-family: monospace; font-size: 1.05rem; font-weight: bold; color: #38bdf8;
+  }
+  .timer-box.paused { color: #facc15; }
+  .timer-box.warning { color: #f87171; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.55; } }
+
+  button {
+    cursor: pointer; border: none; border-radius: 5px;
+    padding: 6px 10px; font-weight: bold; font-size: 0.8rem;
+    transition: background 0.12s;
+  }
+  .btn-pause { background: #eab308; color: #0f172a; padding: 3px 7px; font-size: 0.74rem; }
+  .btn-tool { background: #334155; color: #fff; border: 1px solid #475569; }
+  .btn-finish { background: #dc2626; color: #fff; }
+  .btn-primary { background: var(--primary-light); color: #fff; }
+  .btn-save { background: #059669; color: #fff; }
+  .btn-check-single {
+    background: #0284c7; color: #fff; padding: 5px 10px; font-size: 0.78rem; border-radius: 4px; flex-shrink: 0;
+  }
+  .btn-danger-sm { background: #ef4444; color: #fff; padding: 4px 8px; font-size: 0.75rem; }
+
+  /* Mobile Page Switch Indicator Bar */
+  .mobile-page-bar {
+    display: none;
+    background: #e2e8f0;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 4px 10px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .page-pill-group {
+    display: flex; flex: 1; background: #cbd5e1; border-radius: 6px; padding: 2px;
+  }
+  .page-pill {
+    flex: 1; text-align: center; padding: 5px 4px; font-size: 0.8rem; font-weight: bold;
+    border-radius: 5px; color: #475569; background: transparent;
+  }
+  .page-pill.active {
+    background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+  }
+  .swipe-hint {
+    font-size: 0.7rem; color: #64748b; white-space: nowrap;
+  }
+
+  /* Main Split View (Desktop) / Crisp Discrete Page View (Mobile) */
+  .main-container {
+    display: flex; flex: 1; overflow: hidden; position: relative; width: 100%;
+  }
+  .pane-left, .pane-right {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding: 16px;
+  }
+  .pane-left {
+    width: 48%; background: var(--panel); border-right: 2px solid var(--border); line-height: 1.65;
+  }
+  .pane-right {
+    width: 52%; background: #f8fafc;
+  }
+
+  @media (max-width: 820px) {
+    header { padding: 6px 10px; }
+    .header-sub { display: none; }
+    .header-title { font-size: 0.86rem; max-width: 125px; }
+    button { padding: 5px 8px; font-size: 0.75rem; }
+    .timer-box { font-size: 0.95rem; }
+
+    .mobile-page-bar { display: flex; }
+
+    .pane-left, .pane-right {
+      width: 100%;
+      border-right: none;
+      padding: 12px 12px 24px 12px;
+      display: none;
+    }
+    .pane-left.mobile-active, .pane-right.mobile-active {
+      display: block;
+      animation: pageSnapIn 0.13s ease-out;
+    }
+    @keyframes pageSnapIn {
+      from { opacity: 0.4; transform: translateX(var(--snap-dir, 14px)); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  }
+
+  /* Question Styling */
+  .q-section-title {
+    background: var(--primary); color: #fff; padding: 8px 12px;
+    border-radius: 5px; font-size: 0.96rem; font-weight: bold; margin-bottom: 12px;
+  }
+  .material-box {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--primary-light);
+    padding: 11px 13px; margin-bottom: 12px; border-radius: 4px;
+    white-space: pre-wrap; font-size: 0.9rem; word-break: break-word;
+  }
+  table.tb-table {
+    width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.84rem; background: #fff;
+  }
+  table.tb-table th, table.tb-table td {
+    border: 1px solid #94a3b8; padding: 5px 7px;
+  }
+  table.tb-table th { background: #e2e8f0; text-align: center; }
+  .num { text-align: right; font-family: monospace; font-size: 0.88rem; }
+
+  /* Answer Inputs */
+  .answer-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .answer-card-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-weight: bold; font-size: 0.9rem; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0;
+  }
+  .flag-label { font-size: 0.82rem; color: #b45309; cursor: pointer; user-select: none; }
+
+  .journal-grid {
+    display: grid; grid-template-columns: 1fr 115px 1fr 115px; gap: 6px; align-items: center;
+  }
+  .journal-header {
+    background: #e2e8f0; text-align: center; font-weight: bold; padding: 5px; font-size: 0.8rem;
+  }
+
+  @media (max-width: 600px) {
+    .journal-grid {
+      grid-template-columns: 1fr 125px;
+      gap: 6px;
+    }
+    .journal-header.desktop-only { display: none; }
+  }
+
+  select, input[type="text"] {
+    width: 100%; padding: 8px; border: 1px solid #94a3b8; border-radius: 4px;
+    font-size: 16px;
+    background: #fff;
+  }
+  input[type="text"].amount-input { text-align: right; font-family: monospace; }
+  select:focus, input:focus { outline: 2px solid var(--primary-light); border-color: transparent; }
+
+  .calc-input-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px dashed #cbd5e1; gap: 8px;
+  }
+  .calc-input-row:last-child { border-bottom: none; }
+  .calc-label-text { font-size: 0.88rem; line-height: 1.4; }
+  .calc-input-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .calc-input-box { width: 155px; }
+  @media (max-width: 480px) {
+    .calc-input-row { flex-direction: column; align-items: stretch; }
+    .calc-input-right { justify-content: flex-end; }
+    .calc-input-box { flex: 1; width: auto; }
+  }
+
+  /* Footer Navigation */
+  footer {
+    background: #e2e8f0; border-top: 1px solid #94a3b8;
+    padding: 6px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0; gap: 6px; z-index: 20;
+  }
+  .nav-step-btn {
+    background: #fff; color: var(--primary); border: 1px solid #94a3b8;
+    padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; flex-shrink: 0;
+  }
+  .nav-step-btn:disabled { opacity: 0.4; cursor: default; }
+  .tabs {
+    display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+    flex: 1; justify-content: center;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: #fff; color: var(--text); border: 1px solid #94a3b8;
+    padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; flex-shrink: 0;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tab-btn.flagged::after { content: "★"; color: #f59e0b; margin-left: 2px; }
+  .tab-btn.mistake-tab { border-color: #dc2626; color: #b91c1c; }
+  .tab-btn.mistake-tab.active { background: #b91c1c; color: #fff; }
+  .footer-tip { font-size: 0.76rem; color: #475569; }
+  @media (max-width: 960px) { .footer-tip { display: none; } }
+
+  /* Floating Tools */
+  .floating-panel {
+    position: fixed; top: 54px; right: 12px; width: 290px; max-width: calc(100vw - 24px);
+    background: #fff; border: 2px solid var(--primary); border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 100; display: none; padding: 12px;
+  }
+  .floating-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;
+  }
+  .calc-display {
+    width: 100%; background: #0f172a; color: #22c55e; font-family: monospace;
+    font-size: 1.35rem; text-align: right; padding: 8px; border-radius: 4px; margin-bottom: 8px;
+  }
+  .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .calc-keys button { background: #e2e8f0; color: #0f172a; padding: 10px; font-size: 1rem; }
+  .calc-keys button.op { background: #cbd5e1; }
+  .calc-keys button.eq { background: var(--primary-light); color: #fff; }
+  textarea.memo-area {
+    width: 100%; height: 200px; resize: vertical; padding: 8px; font-family: monospace; font-size: 15px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: none; justify-content: center; align-items: center; z-index: 200;
+  }
+  .modal-box {
+    background: #fff; width: 660px; max-width: 94vw; max-height: 85dvh;
+    border-radius: 8px; padding: 16px; overflow-y: auto; box-shadow: 0 20px 35px rgba(0,0,0,0.3);
+  }
+  .history-item {
+    border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f8fafc;
+    flex-wrap: wrap;
+  }
+
+  /* Result Screen */
+  .result-banner {
+    background: #fff; border: 2px solid var(--primary); border-radius: 8px;
+    padding: 14px; margin-bottom: 16px; text-align: center;
+  }
+  .score-big { font-size: 1.9rem; font-weight: bold; margin: 6px 0; }
+  .pass { color: var(--success); }
+  .fail { color: var(--danger); }
+  .exp-box {
+    background: #fefce8; border: 1px solid #fde047; padding: 11px; border-radius: 5px;
+    margin-top: 10px; white-space: pre-wrap; font-size: 0.87rem; line-height: 1.6;
+  }
+  .badge-ok { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 4px; font-size: 0.82rem; font-weight: bold; }
+  .badge-ng { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; font-size: 0.82rem; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-area">
+    <svg class="brand-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="100" rx="22" fill="#2c5282"/>
+      <rect x="18" y="16" width="64" height="68" rx="8" fill="#ffffff"/>
+      <rect x="26" y="24" width="48" height="16" rx="4" fill="#0f172a"/>
+      <text x="70" y="36" font-family="monospace" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="end">2級</text>
+      <circle cx="34" cy="52" r="5" fill="#94a3b8"/>
+      <circle cx="50" cy="52" r="5" fill="#94a3b8"/>
+      <circle cx="66" cy="52" r="5" fill="#d97706"/>
+      <circle cx="34" cy="68" r="5" fill="#94a3b8"/>
+      <circle cx="50" cy="68" r="5" fill="#94a3b8"/>
+      <rect x="61" y="63" width="10" height="10" rx="3" fill="#15803d"/>
+    </svg>
+    <div style="min-width:0;">
+      <div class="header-title" id="examTitle">日商簿記2級 CBT模試</div>
+      <div class="header-sub" id="examStandard"></div><span id="offlineBadge" style="display:none; font-size:0.65rem; background:#059669; color:#fff; padding:1px 5px; border-radius:3px; margin-left:4px;">OFFLINE</span>
+    </div>
+  </div>
+  <div class="header-controls">
+    <button class="btn-tool" onclick="openArchiveModal()">履歴(<span id="archiveCountBadge">0</span>)</button>
+    <button class="btn-tool" onclick="toggleTool('calcPanel')">電卓</button>
+    <button class="btn-tool" onclick="toggleTool('memoPanel')">メモ</button>
+    <div class="timer-group">
+      <div class="timer-box" id="timerDisplay">90:00</div>
+      <button class="btn-pause" id="pauseBtn" onclick="togglePause()">停止</button>
+    </div>
+    <button class="btn-finish" id="finishBtn" onclick="finishExam()">採点</button>
+    <button class="btn-primary" id="retryBtn" style="display:none;" onclick="resetCurrentExam()">再挑戦</button>
+  </div>
+</header>
+
+<div class="mobile-page-bar" id="mobilePageBar">
+  <div class="page-pill-group">
+    <button class="page-pill active" id="pillProblem" onclick="setMobilePage('problem')">① 問題・資料</button>
+    <button class="page-pill" id="pillAnswer" onclick="setMobilePage('answer')">② 解答欄</button>
+  </div>
+  <span class="swipe-hint">左右スワイプで切替</span>
+</div>
+
+<div class="floating-panel" id="calcPanel">
+  <div class="floating-header">
+    <span>画面内電卓</span>
+    <button style="padding:2px 8px;" onclick="toggleTool('calcPanel')">×</button>
+  </div>
+  <div class="calc-display" id="calcDisplay">0</div>
+  <div class="calc-keys">
+    <button onclick="calcInput('7')">7</button><button onclick="calcInput('8')">8</button><button onclick="calcInput('9')">9</button><button class="op" onclick="calcOp('/')">÷</button>
+    <button onclick="calcInput('4')">4</button><button onclick="calcInput('5')">5</button><button onclick="calcInput('6')">6</button><button class="op" onclick="calcOp('*')">×</button>
+    <button onclick="calcInput('1')">1</button><button onclick="calcInput('2')">2</button><button onclick="calcInput('3')">3</button><button class="op" onclick="calcOp('-')">−</button>
+    <button onclick="calcClear()">C</button><button onclick="calcInput('0')">0</button><button onclick="calcInput('00')">00</button><button class="op" onclick="calcOp('+')">＋</button>
+    <button class="eq" style="grid-column: span 4;" onclick="calcEval()">＝</button>
+  </div>
+</div>
+
+<div class="floating-panel" id="memoPanel">
+  <div class="floating-header">
+    <span>計算用紙メモ</span>
+    <button style="padding:2px 8px;" onclick="toggleTool('memoPanel')">×</button>
+  </div>
+  <textarea class="memo-area" placeholder="T勘定やボックス図の下書きメモ..."></textarea>
+</div>
+
+<div class="modal-backdrop" id="archiveModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--primary); padding-bottom:8px; margin-bottom:12px;">
+      <strong style="font-size:1rem;">過去問アーカイブ ＆ 間違い問題集</strong>
+      <button style="padding:4px 10px;" onclick="closeArchiveModal()">閉じる ×</button>
+    </div>
+
+    <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:12px; margin-bottom:14px;">
+      <div style="font-weight:bold; color:#991b1b; margin-bottom:4px; font-size:0.92rem;">過去に間違えた問題集（自動抽出ストック）</div>
+      <div style="font-size:0.84rem; color:#7f1d1d; margin-bottom:8px;" id="mistakeSummaryText">
+        現在ストックされている間違い問題：0問
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-finish" id="startMistakeDrillBtn" onclick="startMistakeDrill()">間違えた問題だけ解き直す</button>
+        <button class="btn-tool" onclick="clearMistakePool()">履歴リセット</button>
+      </div>
+    </div>
+
+    <div style="font-weight:bold; margin-bottom:8px; font-size:0.92rem;">保存済みの過去問一覧（再挑戦）</div>
+    <div id="pastExamListContainer" style="font-size:0.86rem; color:#475569;">
+      まだ保存された過去問はありません。「採点」後に「過去問として保存する」を押すとここに追加されます。
+    </div>
+  </div>
+</div>
+
+<div class="main-container" id="examWorkspace">
+  <div class="pane-left mobile-active" id="leftPane"></div>
+  <div class="pane-right" id="rightPane"></div>
+</div>
+
+<footer>
+  <button class="nav-step-btn" id="prevTabBtn" onclick="stepTab(-1)">◀ 前へ</button>
+  <div class="tabs" id="tabBar">
+    <button class="tab-btn active" data-tab="1" onclick="switchTab(1)">第1問</button>
+    <button class="tab-btn" data-tab="2" onclick="switchTab(2)">第2問</button>
+    <button class="tab-btn" data-tab="3" onclick="switchTab(3)">第3問</button>
+    <button class="tab-btn" data-tab="4" onclick="switchTab(4)">第4問</button>
+    <button class="tab-btn" data-tab="5" onclick="switchTab(5)">第5問</button>
+  </div>
+  <button class="nav-step-btn" id="nextTabBtn" onclick="stepTab(1)">次へ ▶</button>
+  <div class="footer-tip">
+    ※金額欄で「120000*6/12=」のように末尾に「=」を入力すると自動計算されます
+  </div>
+</footer>
+
+<script>
+const defaultExamData = {"meta": {"title": "日商簿記検定2級 ネット試験（CBT方式）模擬試験 第1回", "standard": "2022年4月改定〜2027年3月末適用基準（収益認識会計基準対応）", "timeLimitSeconds": 5400, "passingScore": 70}, "q1": [{"id": "1-1", "title": "第1問 (1) 収益認識（契約負債・商品券・ポイント等ではなく、前受・役務提供の収益認識基準）", "text": "当社は顧客と保守サービスの提供契約（期間1年、契約金額120,000円）を締結し、本日（×1年10月1日）、契約金額の全額を普通預金口座に振り込みを受けた。なお、履行義務は時の経過につれて充足されるものとし、収益認識会計基準に従って処理する（当期の決算日は×2年3月31日である）。契約締結・入金時の仕訳を行いなさい。", "options": ["現金", "普通預金", "売掛金", "契約資産", "前受金", "契約負債", "売上", "役務収益", "前受収益"], "rows": [{"debit_account": "普通預金", "debit_amount": 120000, "credit_account": "契約負債", "credit_amount": 120000, "points": 4}], "explanation": "【解説】2022年4月改定の収益認識会計基準により、顧客から対価を受け取った時点で履行義務をまだ充足していない場合、従来の「前受金」ではなく「契約負債」を用います。\n【下書きメモ】\n・入金時（×1/10/1）：義務未履行 → 契約負債 120,000円\n・※決算時（×2/3/31）には6か月分（60,000円）を契約負債から役務収益（または売上）へ振り替えます。\n【ひっかけ注意】「前受金」や「前受収益」を選ばないよう注意してください。"}, {"id": "1-2", "title": "第1問 (2) 外貨建取引（為替予約・振当処理）", "text": "当社は×1年11月1日にアメリカの得意先へ商品1,000ドルを輸出し、代金は掛けとした（取引日の直物為替相場：1ドル＝145円）。その後、×1年12月1日に当該売掛金の決済のため為替予約（予約レート：1ドル＝148円）を締結し、振当処理を行った。為替予約締結時の仕訳を行いなさい。", "options": ["売掛金", "買掛金", "為替差損益", "売上", "前払費用", "前受収益", "現金", "普通預金"], "rows": [{"debit_account": "売掛金", "debit_amount": 3000, "credit_account": "為替差損益", "credit_amount": 3000, "points": 4}], "explanation": "【解説】取引後に為替予約を締結して振当処理を行う場合、取引時のレート（145円）と予約レート（148円）の差額を、予約締結時に「為替差損益」として処理します。\n【下書きメモ】\n・取引時：1,000ドル × 145円 ＝ 145,000円\n・予約時：1,000ドル × 148円 ＝ 148,000円\n・差額：148,000円 － 145,000円 ＝ ＋3,000円（売掛金の増加＝為替差益）\n【ひっかけ注意】円安（145円→148円）に振れているため、輸出側の売掛金は増加し「為替差損益（貸方）」となります。"}, {"id": "1-3", "title": "第1問 (3) 固定資産の割賦購入", "text": "営業用の備品を割賦販売契約で購入し、第1回目の割賦金を小切手を振り出して支払った。なお、現金販売価格は450,000円、割賦販売価格は480,000円（支払回数6回、均等払い）であり、利息相当額は購入時に適切に処理している。", "options": ["備品", "支払利息", "未払金", "営業外支払手形", "前払費用", "長期前払費用", "当座預金", "普通預金"], "rows": [{"debit_account": "未払金", "debit_amount": 80000, "credit_account": "当座預金", "credit_amount": 80000, "points": 4}, {"debit_account": "支払利息", "debit_amount": 5000, "credit_account": "前払費用", "credit_amount": 5000, "points": 0}], "explanation": "【解説】割賦購入の代金支払時は、①割賦金の支払いによる「未払金」の減少と、②前払費用に計上していた利息相当額の「支払利息」への振替（定額法）の2行（または合算）になります。\n【下書きメモ】\n・1回あたり支払額：480,000円 ÷ 6回 ＝ 80,000円\n・利息総額：480,000円 － 450,000円 ＝ 30,000円\n・1回あたり利息：30,000円 ÷ 6回 ＝ 5,000円\n【ひっかけ注意】未払金の減少（80,000円）だけでなく、利息の期間配分（5,000円）の振替を忘れないこと。"}, {"id": "1-4", "title": "第1問 (4) 有価証券（その他有価証券の売却）", "text": "前期に売買目的以外の目的（その他有価証券）で取得したA社株式（取得原価500,000円、前期末時価540,000円）を、当期中に560,000円で売却し、代金は月末に受け取ることにした。なお、前期末の評価差額については洗替方式を採用しており、期首に適切な再振替仕訳を行っている（税効果会計は適用しない）。", "options": ["売買目的有価証券", "その他有価証券", "未収入金", "売掛金", "有価証券売却益", "その他有価証券評価差額金", "現金", "受取手形"], "rows": [{"debit_account": "未収入金", "debit_amount": 560000, "credit_account": "その他有価証券", "credit_amount": 500000, "points": 4}, {"debit_account": "", "debit_amount": 0, "credit_account": "有価証券売却益", "credit_amount": 60000, "points": 0}], "explanation": "【解説】洗替方式を採用しており期首に再振替仕訳済みであるため、現在の帳簿価額は取得原価の500,000円に戻っています。売却価額560,000円との差額60,000円が有価証券売却益となります。\n【下書きメモ】\n・期首再振替後の簿価 ＝ 500,000円\n・売却価額 560,000円 － 簿価 500,000円 ＝ 売却益 60,000円\n・本業以外の売却代金未収 → 「未収入金」\n【ひっかけ注意】前期末時価540,000円と比べないこと（洗替方式のため）。また「売掛金」ではなく「未収入金」を使います。"}, {"id": "1-5", "title": "第1問 (5) 課税所得の算定と法人税等（中間納付あり）", "text": "決算において、当期の税引前当期純利益は800,000円であった。なお、受取配当金の益金不算入額が50,000円、交際費の損金不算入額が150,000円ある。実効税率を30％として法人税、住民税及び事業税を計上しなさい。なお、当期中に中間納付額100,000円を仮払法人税等として処理している。", "options": ["法人税、住民税及び事業税", "法人税等調整額", "仮払法人税等", "未払法人税等", "繰延税金資産", "繰延税金負債", "現金", "当座預金"], "rows": [{"debit_account": "法人税、住民税及び事業税", "debit_amount": 270000, "credit_account": "仮払法人税等", "credit_amount": 100000, "points": 4}, {"debit_account": "", "debit_amount": 0, "credit_account": "未払法人税等", "credit_amount": 170000, "points": 0}], "explanation": "【解説】税引前当期純利益に税務上の加算・減算調整を行って「課税所得」を求め、税率30%を掛けて年税額を算出します。\n【下書きメモ】\n・課税所得 ＝ 800,000 － 50,000（益金不算入）＋ 150,000（損金不算入）＝ 900,000円\n・年税額 ＝ 900,000円 × 30％ ＝ 270,000円\n・未払法人税等 ＝ 270,000円 － 100,000円（仮払分）＝ 170,000円\n【ひっかけ注意】益金不算入はマイナス、損金不算入はプラスです（永久差異なので法人税等調整額は使いません）。"}], "q2": {"title": "第2問 連結精算表・連結財務諸表項目の算定（20点）", "description": "P社は当期首（×1年4月1日）にS社の発行済株式の80％を600,000円で取得し、支配を獲得した。支配獲得日のS社の純資産は、資本金500,000円、利益剰余金200,000円であった。以下の【資料】に基づき、当期末（×2年3月31日）の連結財務諸表における各金額を答えなさい（税効果会計は考慮しない）。", "materials": ["1. のれんは支配獲得日から10年間にわたり定額法により償却する。", "2. 当期におけるS社の当期純利益は150,000円であり、当期中に剰余金の配当50,000円を行っている（P社は受取配当金を個別上収益計上済み）。", "3. 当期中、S社はP社に対して商品を販売しており、P社の期末棚卸資産のうち60,000円はS社から仕入れたものである。なお、S社は原価に25％の利益を付加して販売している（売上総利益率20％）。", "4. P社の当期末個別財務諸表における利益剰余金は1,000,000円である。"], "questions": [{"id": "2-1", "label": "① 支配獲得時に計上された「のれん」の金額", "answer": 40000, "points": 4}, {"id": "2-2", "label": "② 当期末連結貸借対照表の「のれん」の金額", "answer": 36000, "points": 4}, {"id": "2-3", "label": "③ 当期連結損益計算書の「非支配株主に帰属する当期純利益」", "answer": 27600, "points": 4}, {"id": "2-4", "label": "④ 当期末連結貸借対照表の「非支配株主持分」", "answer": 157600, "points": 4}, {"id": "2-5", "label": "⑤ 当期末連結貸借対照表の「利益剰余金」", "answer": 1066400, "points": 4}], "explanation": "【解説】連結1年目の基本処理＋アップストリームの未実現利益消去です。\n【下書きメモ】\n① 投資と資本の相殺消去：\n・S社純資産（期首）：500,000 ＋ 200,000 ＝ 700,000円\n・P社持分（80％）：700,000 × 0.8 ＝ 560,000円\n・のれん ＝ 600,000 － 560,000 ＝ 40,000円\n② のれん期末残高：40,000 － (40,000 ÷ 10年) ＝ 36,000円\n③ アップストリーム未実現利益：60,000 × 20％ ＝ 12,000円（S社利益から控除）\n・非支配株主帰属純利益 ＝ (150,000 － 12,000) × 20％ ＝ 27,600円\n④ 非支配株主持分期末 ＝ (700,000 × 20％) ＋ 27,600 － (50,000 × 20％) ＝ 157,600円\n⑤ 連結利益剰余金 ＝ 1,000,000(P社) ＋ 120,000(S社純利益80%) － 40,000(受取配当消去) － 4,000(のれん償却) － 9,600(未実現利益80%) ＝ 1,066,400円\n【ひっかけ注意】S社→P社の販売（アップストリーム）なので、未実現利益12,000円は親会社（80％）と非支配株主（20％）の両方に按分負担させます。"}, "q3": {"title": "第3問 決算整理及び財務諸表（P/L・B/S）の作成（20点）", "description": "以下の【決算整理前残高試算表（×2年3月31日）】および【決算整理事項】に基づき、損益計算書および貸借対照表の空欄に入る金額を答えなさい（会計期間：×1年4月1日～×2年3月31日）。", "trial_balance": [{"account": "現金", "debit": 150000, "credit": 0}, {"account": "普通預金", "debit": 850000, "credit": 0}, {"account": "売掛金", "debit": 600000, "credit": 0}, {"account": "繰越商品", "debit": 240000, "credit": 0}, {"account": "建物", "debit": 2000000, "credit": 0}, {"account": "仕入", "debit": 1800000, "credit": 0}, {"account": "給料", "debit": 620000, "credit": 0}, {"account": "支払保険料", "debit": 60000, "credit": 0}, {"account": "買掛金", "debit": 0, "credit": 420000}, {"account": "貸倒引当金", "debit": 0, "credit": 10000}, {"account": "建物減価償却累計額", "debit": 0, "credit": 400000}, {"account": "資本金", "debit": 0, "credit": 2000000}, {"account": "繰越利益剰余金", "debit": 0, "credit": 390000}, {"account": "売上", "debit": 0, "credit": 3100000}], "materials": ["1. 売掛金の期末残高に対して2％の貸倒引当金を差額補充法により設定する。", "2. 期末商品棚卸高は以下の通りである（棚卸減耗損および商品評価損はともに売上原価の内訳項目とする）。\n   帳簿棚卸数量：300個（取得原価＠1,000円） ／ 実地棚卸数量：290個 ／ 期末正味売却価額：＠950円", "3. 建物（取得原価2,000,000円、残存価額ゼロ、耐用年数25年）について定額法により減価償却を行う。", "4. 支払保険料は×1年10月1日に向こう1年分を支払ったものである。", "5. 税引前当期純利益の30％を法人税、住民税及び事業税として計上する（中間納付はない）。"], "questions": [{"id": "3-1", "label": "① 損益計算書：売上原価", "answer": 1764500, "points": 4}, {"id": "3-2", "label": "② 損益計算書：営業利益", "answer": 603500, "points": 4}, {"id": "3-3", "label": "③ 損益計算書：当期純利益", "answer": 422450, "points": 4}, {"id": "3-4", "label": "④ 貸借対照表：商品", "answer": 275500, "points": 4}, {"id": "3-5", "label": "⑤ 貸借対照表：資産合計（＝負債・純資産合計）", "answer": 3413500, "points": 4}], "explanation": "【解説】精算表・財務諸表作成の基本セットです。各決算整理を正確に集計します。\n【下書きメモ】\n① 売上原価：\n・期首240,000 ＋ 仕入1,800,000 － 期末帳簿300,000 ＝ 1,740,000円\n・棚卸減耗損：(300個－290個) × ＠1,000円 ＝ 10,000円\n・商品評価損：(＠1,000円－＠950円) × 290個 ＝ 14,500円\n・合計：1,740,000 ＋ 10,000 ＋ 14,500 ＝ 1,764,500円\n② 営業利益：\n・売上総利益：3,100,000 － 1,764,500 ＝ 1,335,500円\n・販管費：給料620,000 ＋ 保険料30,000(6か月分) ＋ 減価償却80,000(200万÷25年) ＋ 貸倒繰入2,000(12,000－10,000) ＝ 732,000円\n・営業利益：1,335,500 － 732,000 ＝ 603,500円（営業外損益なしのため税引前利益と同額）\n③ 当期純利益：603,500 × (1 － 0.30) ＝ 422,450円\n④ B/S商品：実地290個 × 正味売却価額＠950円 ＝ 275,500円\n⑤ B/S資産合計：現金150,000 ＋ 預金850,000 ＋ 売掛金純額588,000 ＋ 商品275,500 ＋ 前払費用30,000 ＋ 建物純額1,520,000 ＝ 3,413,500円\n【ひっかけ注意】商品評価損は「実地棚卸数量（290個）」に掛けます（帳簿300個に掛けないこと）。"}, "q4_1": [{"id": "4-1-1", "title": "第4問(1) ① 材料の消費（直接材料・間接材料）", "text": "当月の材料消費高は、直接材料費が420,000円、間接材料費が80,000円であった。材料消費時の仕訳を行いなさい。", "options": ["材料", "仕掛品", "製造間接費", "製品", "買掛金", "経費", "労務費"], "rows": [{"debit_account": "仕掛品", "debit_amount": 420000, "credit_account": "材料", "credit_amount": 500000, "points": 4}, {"debit_account": "製造間接費", "debit_amount": 80000, "credit_account": "", "credit_amount": 0, "points": 0}], "explanation": "【解説】直接費は「仕掛品」勘定へ、間接費は「製造間接費」勘定へ振り替えます。\n【下書きメモ】\n・直接材料費 420,000円 → 仕掛品（借方）\n・間接材料費 80,000円 → 製造間接費（借方）\n・貸方は合計500,000円の「材料」減少"}, {"id": "4-1-2", "title": "第4問(1) ② 製造間接費の予定配賦", "text": "当社では製造間接費を直接作業時間を基準として予定配賦している。年間製造間接費予算は9,600,000円、年間予定直接作業時間は4,800時間である。当月の実際直接作業時間は380時間であった。予定配賦の仕訳を行いなさい。", "options": ["仕掛品", "製造間接費", "製造間接費配賦差異", "製品", "売上原価", "労務費"], "rows": [{"debit_account": "仕掛品", "debit_amount": 760000, "credit_account": "製造間接費", "credit_amount": 760000, "points": 4}], "explanation": "【解説】予定配賦率を求め、当月の実際直接作業時間を掛けて仕掛品へ振り替えます。\n【下書きメモ】\n・予定配賦率 ＝ 9,600,000円 ÷ 4,800時間 ＝ ＠2,000円/時間\n・予定配賦額 ＝ ＠2,000円 × 380時間 ＝ 760,000円"}, {"id": "4-1-3", "title": "第4問(1) ③ 原価差異の売上原価への賦課（不利差異）", "text": "会計年度末において、製造間接費配賦差異勘定の借方残高45,000円を売上原価に賦課する仕訳を行いなさい。", "options": ["売上原価", "製造間接費配賦差異", "仕掛品", "製品", "製造間接費", "損益"], "rows": [{"debit_account": "売上原価", "debit_amount": 45000, "credit_account": "製造間接費配賦差異", "credit_amount": 45000, "points": 4}], "explanation": "【解説】借方残高（不利差異・原価超過）をゼロにするため、貸方に製造間接費配賦差異を記入し、相手勘定の売上原価を増やします。"}], "q4_2": {"title": "第4問(2) 単純総合原価計算（先入先出法・正常仕損）（16点）", "description": "当社は製品Xを大量生産しており、先入先出法により総合原価計算を行っている。以下の【生産データ】および【原価データ】に基づき、各金額を計算しなさい。", "materials": ["【生産データ】\n・月初仕掛品：200個（加工進捗度50％）\n・当月投入　：1,000個\n・完成品　　：900個\n・正常仕損品：100個（工程の終点で発生、評価額なし）\n・月末仕掛品：200個（加工進捗度60％）", "【原価データ】\n・月初仕掛品原価：直接材料費 110,000円 ／ 加工費 85,000円\n・当月製造費用　：直接材料費 500,000円 ／ 加工費 918,000円", "【備考】直接材料はすべて工程の始点で投入される。"], "questions": [{"id": "4-2-1", "label": "① 月末仕掛品直接材料費", "answer": 100000, "points": 4}, {"id": "4-2-2", "label": "② 月末仕掛品加工費", "answer": 108000, "points": 4}, {"id": "4-2-3", "label": "③ 正常仕損費（完成品負担額）", "answer": 140000, "points": 4}, {"id": "4-2-4", "label": "④ 完成品総合原価", "answer": 1405000, "points": 4}], "explanation": "【解説】先入先出法では「当月投入量と当月製造費用」から月末仕掛品と仕損費の単価を計算します。\n【下書きメモ】\n・直接材料費（当月単価）：500,000円 ÷ 1,000個 ＝ ＠500円\n・加工費（当月換算量）：完成900 ＋ 仕損100 ＋ 月末120(200×60%) － 月初100(200×50%) ＝ 1,020個\n・加工費（当月単価）：918,000円 ÷ 1,020個 ＝ ＠900円\n① 月末材料費：200個 × ＠500円 ＝ 100,000円\n② 月末加工費：120個 × ＠900円 ＝ 108,000円\n③ 正常仕損費：終点発生のため完成品のみ負担。100個×＠500円 ＋ 100個×＠900円 ＝ 140,000円\n④ 完成品総合原価：総製造費用(1,613,000円) － 月末仕掛品(208,000円) ＝ 1,405,000円"}, "q5": {"title": "第5問 CVP分析（損益分岐点分析）（12点）", "description": "当社は単一製品Yを製造・販売している。以下の【資料】に基づき、各問いに答えなさい。", "materials": ["・販売単価　　　：＠2,000円", "・単位あたり変動費：＠1,200円（変動製造原価＠900円、変動販売費＠300円）", "・年間固定費　　：2,400,000円（固定製造原価1,600,000円、固定販売費及び一般管理費800,000円）"], "questions": [{"id": "5-1", "label": "① 損益分岐点販売量（単位：個）", "answer": 3000, "points": 4}, {"id": "5-2", "label": "② 損益分岐点売上高（単位：円）", "answer": 6000000, "points": 4}, {"id": "5-3", "label": "③ 目標営業利益1,200,000円を達成するための売上高（単位：円）", "answer": 9000000, "points": 4}], "explanation": "【解説】CVP分析では、製造原価と販管費を合算した「総変動費」「総固定費」で貢献利益を計算します。\n【下書きメモ】\n・単位あたり貢献利益 ＝ ＠2,000円 － ＠1,200円 ＝ ＠800円（貢献利益率 40％）\n① 損益分岐点販売量 ＝ 固定費 2,400,000円 ÷ ＠800円 ＝ 3,000個\n② 損益分岐点売上高 ＝ 3,000個 × ＠2,000円 ＝ 6,000,000円\n③ 目標売上高 ＝ (固定費 2,400,000円 ＋ 目標利益 1,200,000円) ÷ 0.40 ＝ 9,000,000円"}};
+
+const STORAGE_KEY_EXAMS = 'boki2_cbt_saved_exams_v1';
+const STORAGE_KEY_MISTAKES = 'boki2_cbt_mistakes_v1';
+
+let examData = JSON.parse(JSON.stringify(defaultExamData));
+let mode = 'normal';
+let currentTab = 1;
+let mobilePage = 'problem';
+let isFinished = false;
+let isPaused = false;
+let remainingSeconds = examData.meta.timeLimitSeconds;
+let userAnswers = {};
+let singleChecked = {};
+let flaggedTabs = { 1: false, 2: false, 3: false, 4: false, 5: false };
+let isSavedCurrentResult = false;
+
+function initHeader() {
+  document.getElementById('examTitle').textContent = examData.meta.title;
+  document.getElementById('examStandard').textContent = "適用基準：" + examData.meta.standard;
+  updateArchiveBadge();
+}
+
+// Crisp Discrete Swipe Navigation
+let touchStartX = 0;
+let touchStartY = 0;
+
+const workspaceEl = document.getElementById('examWorkspace');
+workspaceEl.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+workspaceEl.addEventListener('touchend', (e) => {
+  if (window.innerWidth > 820) return;
+  if (!e.changedTouches || e.changedTouches.length !== 1) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    if (dx < 0 && mobilePage === 'problem') {
+      setMobilePage('answer', '16px');
+    } else if (dx > 0 && mobilePage === 'answer') {
+      setMobilePage('problem', '-16px');
+    }
+  }
+}, { passive: true });
+
+function setMobilePage(page, snapDir = '14px') {
+  mobilePage = page;
+  const left = document.getElementById('leftPane');
+  const right = document.getElementById('rightPane');
+  const pillP = document.getElementById('pillProblem');
+  const pillA = document.getElementById('pillAnswer');
+
+  left.style.setProperty('--snap-dir', snapDir);
+  right.style.setProperty('--snap-dir', snapDir);
+
+  if (page === 'problem') {
+    left.classList.add('mobile-active');
+    right.classList.remove('mobile-active');
+    pillP.classList.add('active');
+    pillA.classList.remove('active');
+  } else {
+    right.classList.add('mobile-active');
+    left.classList.remove('mobile-active');
+    pillA.classList.add('active');
+    pillP.classList.remove('active');
+  }
+}
+
+// Inline Arithmetic Evaluator (e.g., "480000/6=" -> "80,000")
+function evaluateInlineExpression(rawStr) {
+  let normalized = rawStr
+    .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+    .replace(/＋/g, '+')
+    .replace(/[－ー−]/g, '-')
+    .replace(/[×＊]/g, '*')
+    .replace(/[÷／]/g, '/')
+    .replace(/＝/g, '=')
+    .replace(/,/g, '')
+    .trim();
+
+  if (!normalized.endsWith('=')) return null;
+  let expr = normalized.slice(0, -1).trim();
+  if (!expr) return null;
+
+  if (!/^[0-9.+\-*/()\s]+$/.test(expr)) return null;
+
+  try {
+    const val = Function('"use strict"; return (' + expr + ')')();
+    if (typeof val === 'number' && isFinite(val)) {
+      return Math.round(val);
+    }
+  } catch (e) {
+    return null;
+  }
+  return null;
+}
+
+function handleAmountInput(input, callback) {
+  let v = input.value;
+
+  if (v.includes('=') || v.includes('＝')) {
+    const calcResult = evaluateInlineExpression(v);
+    if (calcResult !== null) {
+      const formatted = Math.max(0, calcResult).toLocaleString('ja-JP');
+      input.value = formatted;
+      callback(formatted);
+      return;
+    }
+  }
+
+  let normalizedOps = v
+    .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+    .replace(/＋/g, '+')
+    .replace(/[－ー−]/g, '-')
+    .replace(/[×＊]/g, '*')
+    .replace(/[÷／]/g, '/');
+
+  if (/[+\-*/()]/.test(normalizedOps)) {
+    input.value = normalizedOps.replace(/[^0-9.+\-*/()]/g, '');
+    callback(input.value);
+    return;
+  }
+
+  let rawDigits = normalizedOps.replace(/[^0-9]/g, '');
+  if (rawDigits === '') {
+    input.value = '';
+    callback('');
+    return;
+  }
+  const formatted = Number(rawDigits).toLocaleString('ja-JP');
+  input.value = formatted;
+  callback(formatted);
+}
+
+function parseNum(val) {
+  if (!val) return 0;
+  let str = String(val).trim();
+  if (/[+\-*/]/.test(str)) {
+    const evaluated = evaluateInlineExpression(str + '=');
+    if (evaluated !== null) return evaluated;
+  }
+  return Number(str.replace(/,/g, '')) || 0;
+}
+
+// Timer & Pause
+const timerInterval = setInterval(() => {
+  if (isFinished || isPaused) return;
+  remainingSeconds--;
+  if (remainingSeconds <= 0) {
+    remainingSeconds = 0;
+    finishExam(true);
+  }
+  updateTimerDisplay();
+}, 1000);
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+  const s = String(remainingSeconds % 60).padStart(2, '0');
+  const el = document.getElementById('timerDisplay');
+  el.textContent = `${m}:${s}`;
+  el.classList.toggle('warning', remainingSeconds <= 300 && !isPaused);
+  el.classList.toggle('paused', isPaused);
+}
+
+function togglePause() {
+  if (isFinished) return;
+  isPaused = !isPaused;
+  const btn = document.getElementById('pauseBtn');
+  btn.textContent = isPaused ? '再開' : '停止';
+  updateTimerDisplay();
+}
+
+function saveJournal(qId, rowIdx, field, value) {
+  if (!userAnswers[qId]) userAnswers[qId] = [{}, {}];
+  userAnswers[qId][rowIdx][field] = value;
+}
+
+function saveCalc(qId, value) {
+  userAnswers[qId] = value;
+}
+
+function checkSingleQuestion(qId) {
+  singleChecked[qId] = !singleChecked[qId];
+  renderTab(currentTab);
+}
+
+function toggleFlag(tabNum) {
+  flaggedTabs[tabNum] = !flaggedTabs[tabNum];
+  const btn = document.querySelector(`.tab-btn[data-tab="${tabNum}"]`);
+  if (btn) btn.classList.toggle('flagged', flaggedTabs[tabNum]);
+}
+
+function stepTab(delta) {
+  if (mode !== 'normal') return;
+  const next = currentTab + delta;
+  if (next >= 1 && next <= 5) {
+    switchTab(next);
+  }
+}
+
+function updateStepButtons() {
+  const prevBtn = document.getElementById('prevTabBtn');
+  const nextBtn = document.getElementById('nextTabBtn');
+  if (mode !== 'normal') {
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    return;
+  }
+  prevBtn.disabled = (currentTab <= 1);
+  nextBtn.disabled = (currentTab >= 5);
+}
+
+function switchTab(tabNum) {
+  currentTab = tabNum;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const target = document.querySelector(`.tab-btn[data-tab="${tabNum}"]`);
+  if (target) target.classList.add('active');
+  updateStepButtons();
+  if (window.innerWidth <= 820 && !isFinished) {
+    setMobilePage('problem', '-10px');
+  }
+  document.getElementById('leftPane').scrollTop = 0;
+  document.getElementById('rightPane').scrollTop = 0;
+  renderTab(tabNum);
+}
+
+function renderJournalSection(items, sectionTitle, introText, showFlag = true) {
+  let leftHtml = `<div class="q-section-title">${sectionTitle}</div><p style="font-size:0.88rem;">${introText}</p>`;
+  let rightHtml = showFlag ? `<div style="text-align:right; margin-bottom:10px;">
+    <label class="flag-label"><input type="checkbox" ${flaggedTabs[currentTab] ? 'checked' : ''} onchange="toggleFlag(${currentTab})"> この大問に見直しチェックを付ける</label>
+  </div>` : '';
+
+  items.forEach((item) => {
+    leftHtml += `<div class="material-box"><strong>${item.title}</strong><br>${item.text}</div>`;
+    
+    const saved = userAnswers[item.id] || [{}, {}];
+    const buildOpts = (sel) => `<option value="">-- 勘定科目 --</option>` + item.options.map(o => `<option value="${o}" ${o === sel ? 'selected' : ''}>${o}</option>`).join('');
+    const showResult = isFinished || !!singleChecked[item.id];
+    const disAttr = isFinished ? 'disabled' : '';
+
+    rightHtml += `<div class="answer-card">
+      <div class="answer-card-header">
+        <span>${item.title}（4点）</span>
+        ${!isFinished ? `<button class="btn-check-single" onclick="checkSingleQuestion('${item.id}')">${singleChecked[item.id] ? '判定を閉じる' : '個別解答'}</button>` : ''}
+      </div>
+      <div class="journal-grid">
+        <div class="journal-header">借方科目</div>
+        <div class="journal-header">借方金額(円)</div>
+        <div class="journal-header desktop-only">貸方科目</div>
+        <div class="journal-header desktop-only">貸方金額(円)</div>`;
+
+    for (let r = 0; r < 2; r++) {
+      const rowData = saved[r] || {};
+      rightHtml += `
+        <select ${disAttr} onchange="saveJournal('${item.id}', ${r}, 'debit_account', this.value)">
+          ${buildOpts(rowData.debit_account || '')}
+        </select>
+        <input type="text" inputmode="text" class="amount-input" placeholder="借方金額" ${disAttr}
+          value="${rowData.debit_amount || ''}"
+          oninput="handleAmountInput(this, (val) => saveJournal('${item.id}', ${r}, 'debit_amount', val))">
+        <select ${disAttr} onchange="saveJournal('${item.id}', ${r}, 'credit_account', this.value)">
+          ${buildOpts(rowData.credit_account || '')}
+        </select>
+        <input type="text" inputmode="text" class="amount-input" placeholder="貸方金額" ${disAttr}
+          value="${rowData.credit_amount || ''}"
+          oninput="handleAmountInput(this, (val) => saveJournal('${item.id}', ${r}, 'credit_amount', val))">
+      `;
+    }
+    rightHtml += `</div>`;
+
+    if (showResult) {
+      const correct = checkJournalItem(item);
+      rightHtml += `<div style="margin-top:10px;">
+        <span class="${correct ? 'badge-ok' : 'badge-ng'}">${correct ? '正解！ (+4点)' : '不正解 (0点)'}</span>
+        <div class="exp-box"><strong>【模範解答】</strong><br>${formatJournalSolution(item.rows)}<br><br>${item.explanation}</div>
+      </div>`;
+    }
+    rightHtml += `</div>`;
+  });
+
+  return { leftHtml, rightHtml };
+}
+
+function renderCalcQuestions(qObj, extraLeftHtml = '', showFlag = true) {
+  let leftHtml = `<div class="q-section-title">${qObj.title}</div><p style="font-size:0.88rem;">${qObj.description}</p>${extraLeftHtml}`;
+  qObj.materials.forEach(m => {
+    leftHtml += `<div class="material-box">${m}</div>`;
+  });
+
+  let rightHtml = showFlag ? `<div style="text-align:right; margin-bottom:10px;">
+    <label class="flag-label"><input type="checkbox" ${flaggedTabs[currentTab] ? 'checked' : ''} onchange="toggleFlag(${currentTab})"> この大問に見直しチェックを付ける</label>
+  </div>` : '';
+
+  rightHtml += `<div class="answer-card">`;
+  let anySingleChecked = false;
+  const disAttr = isFinished ? 'disabled' : '';
+
+  qObj.questions.forEach(q => {
+    const val = userAnswers[q.id] || '';
+    const showSingle = isFinished || !!singleChecked[q.id];
+    if (singleChecked[q.id]) anySingleChecked = true;
+
+    rightHtml += `<div class="calc-input-row">
+      <div class="calc-label-text"><strong>${q.label}</strong>（${q.points}点）</div>
+      <div class="calc-input-right">
+        <div class="calc-input-box">
+          <input type="text" inputmode="text" class="amount-input" placeholder="数値 or 式=" ${disAttr}
+            value="${val}" oninput="handleAmountInput(this, (v) => saveCalc('${q.id}', v))">
+        </div>
+        ${!isFinished ? `<button class="btn-check-single" onclick="checkSingleQuestion('${q.id}')">${singleChecked[q.id] ? '閉じる' : '個別解答'}</button>` : ''}
+      </div>
+    </div>`;
+    if (showSingle) {
+      const ok = parseNum(val) === q.answer;
+      rightHtml += `<div style="padding:6px 0 10px; font-size:0.86rem; border-bottom:1px dashed #e2e8f0;">
+        <span class="${ok ? 'badge-ok' : 'badge-ng'}">${ok ? '正解！ (+' + q.points + '点)' : '不正解'}</span>
+        入力：<strong>${val || '未入力'}</strong> ／ 正解：<strong>${q.answer.toLocaleString('ja-JP')}</strong>
+      </div>`;
+    }
+  });
+
+  if (isFinished || anySingleChecked) {
+    rightHtml += `<div class="exp-box">${qObj.explanation}</div>`;
+  }
+  rightHtml += `</div>`;
+  return { leftHtml, rightHtml };
+}
+
+function renderMistakeDrillView() {
+  const leftPane = document.getElementById('leftPane');
+  const rightPane = document.getElementById('rightPane');
+  const mistakes = getMistakePool();
+  const disAttr = isFinished ? 'disabled' : '';
+
+  if (mistakes.length === 0) {
+    leftPane.innerHTML = `<div class="q-section-title">間違い問題集</div><p>ストックされている間違い問題はありません。</p>`;
+    rightPane.innerHTML = `<div class="answer-card"><button class="btn-primary" onclick="loadExamObject(defaultExamData, 'normal')">通常模試に戻る</button></div>`;
+    return;
+  }
+
+  let leftHtml = `<div class="q-section-title">過去に間違えた問題集（全${mistakes.length}問）</div>
+    <p style="font-size:0.88rem;">過去の模試で不正解だった問題だけを抽出しています。左スワイプで解答欄へ移動できます。</p>`;
+  let rightHtml = `<div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <span style="font-size:0.82rem; color:#475569;">※解けたら「克服済み」でリストから消せます</span>
+    <button class="btn-primary" onclick="loadExamObject(defaultExamData, 'normal')">通常模試に戻る</button>
+  </div>`;
+
+  mistakes.forEach((m, idx) => {
+    if (m.kind === 'journal') {
+      const item = m.data;
+      leftHtml += `<div class="material-box"><strong>[復習 ${idx+1}] ${item.title}</strong><br>${item.text}</div>`;
+      const saved = userAnswers[item.id] || [{}, {}];
+      const buildOpts = (sel) => `<option value="">-- 勘定科目 --</option>` + item.options.map(o => `<option value="${o}" ${o === sel ? 'selected' : ''}>${o}</option>`).join('');
+      const showResult = isFinished || !!singleChecked[item.id];
+
+      rightHtml += `<div class="answer-card">
+        <div class="answer-card-header">
+          <span>[復習 ${idx+1}] ${item.title}</span>
+          <div style="display:flex; gap:5px;">
+            ${!isFinished ? `<button class="btn-check-single" onclick="checkSingleQuestion('${item.id}')">${singleChecked[item.id] ? '閉じる' : '個別解答'}</button>` : ''}
+            <button class="btn-save" style="padding:4px 8px; font-size:0.75rem;" onclick="removeMistakeById('${item.id}')">克服済み</button>
+          </div>
+        </div>
+        <div class="journal-grid">
+          <div class="journal-header">借方科目</div><div class="journal-header">借方金額(円)</div>
+          <div class="journal-header desktop-only">貸方科目</div><div class="journal-header desktop-only">貸方金額(円)</div>`;
+      for (let r = 0; r < 2; r++) {
+        const rowData = saved[r] || {};
+        rightHtml += `
+          <select ${disAttr} onchange="saveJournal('${item.id}', ${r}, 'debit_account', this.value)">${buildOpts(rowData.debit_account || '')}</select>
+          <input type="text" inputmode="text" class="amount-input" placeholder="借方金額" ${disAttr} value="${rowData.debit_amount || ''}" oninput="handleAmountInput(this, (val) => saveJournal('${item.id}', ${r}, 'debit_amount', val))">
+          <select ${disAttr} onchange="saveJournal('${item.id}', ${r}, 'credit_account', this.value)">${buildOpts(rowData.credit_account || '')}</select>
+          <input type="text" inputmode="text" class="amount-input" placeholder="貸方金額" ${disAttr} value="${rowData.credit_amount || ''}" oninput="handleAmountInput(this, (val) => saveJournal('${item.id}', ${r}, 'credit_amount', val))">`;
+      }
+      rightHtml += `</div>`;
+      if (showResult) {
+        const correct = checkJournalItem(item);
+        rightHtml += `<div style="margin-top:10px;">
+          <span class="${correct ? 'badge-ok' : 'badge-ng'}">${correct ? '正解！' : '不正解'}</span>
+          <div class="exp-box"><strong>【模範解答】</strong><br>${formatJournalSolution(item.rows)}<br><br>${item.explanation}</div>
+        </div>`;
+      }
+      rightHtml += `</div>`;
+    } else if (m.kind === 'calc') {
+      const q = m.data;
+      leftHtml += `<div class="material-box"><strong>[復習 ${idx+1}] ${m.parentTitle}</strong><br>${m.parentDesc}<br><br>${m.materials.join('\n')}</div>`;
+      const val = userAnswers[q.id] || '';
+      const showResult = isFinished || !!singleChecked[q.id];
+
+      rightHtml += `<div class="answer-card">
+        <div class="answer-card-header">
+          <span>[復習 ${idx+1}] ${q.label}</span>
+          <div style="display:flex; gap:5px;">
+            ${!isFinished ? `<button class="btn-check-single" onclick="checkSingleQuestion('${q.id}')">${singleChecked[q.id] ? '閉じる' : '個別解答'}</button>` : ''}
+            <button class="btn-save" style="padding:4px 8px; font-size:0.75rem;" onclick="removeMistakeById('${q.id}')">克服済み</button>
+          </div>
+        </div>
+        <div class="calc-input-row">
+          <div class="calc-label-text">解答金額を入力</div>
+          <div class="calc-input-right">
+            <div class="calc-input-box">
+              <input type="text" inputmode="text" class="amount-input" placeholder="数値 or 式=" ${disAttr} value="${val}" oninput="handleAmountInput(this, (v) => saveCalc('${q.id}', v))">
+            </div>
+          </div>
+        </div>`;
+      if (showResult) {
+        const ok = parseNum(val) === q.answer;
+        rightHtml += `<div style="margin-top:8px;">
+          <span class="${ok ? 'badge-ok' : 'badge-ng'}">${ok ? '正解！' : '不正解'}</span>
+          正解：<strong>${q.answer.toLocaleString('ja-JP')}</strong>
+          <div class="exp-box">${m.explanation}</div>
+        </div>`;
+      }
+      rightHtml += `</div>`;
+    }
+  });
+
+  leftPane.innerHTML = leftHtml;
+  rightPane.innerHTML = rightHtml;
+}
+
+function renderTab(tabNum) {
+  if (mode === 'mistake_drill') {
+    renderMistakeDrillView();
+    return;
+  }
+
+  const leftPane = document.getElementById('leftPane');
+  const rightPane = document.getElementById('rightPane');
+
+  if (tabNum === 1) {
+    const res = renderJournalSection(examData.q1, "第1問 商業簿記 仕訳問題（20点）", "次の各取引について仕訳を行いなさい（1行で完結する場合は2行目は空欄のままにすること）。", true);
+    leftPane.innerHTML = res.leftHtml;
+    rightPane.innerHTML = res.rightHtml;
+  } else if (tabNum === 2) {
+    const res = renderCalcQuestions(examData.q2, '', true);
+    leftPane.innerHTML = res.leftHtml;
+    rightPane.innerHTML = res.rightHtml;
+  } else if (tabNum === 3) {
+    let tbHtml = `<table class="tb-table"><thead><tr><th>借方(円)</th><th>勘定科目</th><th>貸方(円)</th></tr></thead><tbody>`;
+    let sumD = 0, sumC = 0;
+    examData.q3.trial_balance.forEach(r => {
+      sumD += r.debit; sumC += r.credit;
+      tbHtml += `<tr>
+        <td class="num">${r.debit ? r.debit.toLocaleString('ja-JP') : ''}</td>
+        <td style="text-align:center;">${r.account}</td>
+        <td class="num">${r.credit ? r.credit.toLocaleString('ja-JP') : ''}</td>
+      </tr>`;
+    });
+    tbHtml += `<tr style="font-weight:bold; background:#f1f5f9;">
+      <td class="num">${sumD.toLocaleString('ja-JP')}</td><td style="text-align:center;">合計</td><td class="num">${sumC.toLocaleString('ja-JP')}</td>
+    </tr></tbody></table>`;
+    const res = renderCalcQuestions(examData.q3, tbHtml, true);
+    leftPane.innerHTML = res.leftHtml;
+    rightPane.innerHTML = res.rightHtml;
+  } else if (tabNum === 4) {
+    const res1 = renderJournalSection(examData.q4_1, "第4問(1) 工業簿記 仕訳問題（12点）", "次の工業簿記に関する取引について仕訳を行いなさい。", false);
+    const res2 = renderCalcQuestions(examData.q4_2, '', true);
+    leftPane.innerHTML = res1.leftHtml + `<hr style="margin:20px 0;">` + res2.leftHtml;
+    rightPane.innerHTML = res1.rightHtml + `<hr style="margin:20px 0;">` + res2.rightHtml;
+  } else if (tabNum === 5) {
+    const res = renderCalcQuestions(examData.q5, '', true);
+    leftPane.innerHTML = res.leftHtml;
+    rightPane.innerHTML = res.rightHtml;
+  }
+}
+
+function formatJournalSolution(rows) {
+  return rows.map(r => {
+    const d = r.debit_account ? `（借）${r.debit_account} ${r.debit_amount.toLocaleString('ja-JP')}円` : '';
+    const c = r.credit_account ? `（貸）${r.credit_account} ${r.credit_amount.toLocaleString('ja-JP')}円` : '';
+    return `${d} ／ ${c}`;
+  }).join('<br>');
+}
+
+function checkJournalItem(item) {
+  const ans = userAnswers[item.id] || [{}, {}];
+  let uDebits = [], uCredits = [];
+  ans.forEach(r => {
+    if (r.debit_account && parseNum(r.debit_amount) > 0) uDebits.push(`${r.debit_account}:${parseNum(r.debit_amount)}`);
+    if (r.credit_account && parseNum(r.credit_amount) > 0) uCredits.push(`${r.credit_account}:${parseNum(r.credit_amount)}`);
+  });
+  let cDebits = [], cCredits = [];
+  item.rows.forEach(r => {
+    if (r.debit_account && r.debit_amount > 0) cDebits.push(`${r.debit_account}:${r.debit_amount}`);
+    if (r.credit_account && r.credit_amount > 0) cCredits.push(`${r.credit_account}:${r.credit_amount}`);
+  });
+  uDebits.sort(); cDebits.sort();
+  uCredits.sort(); cCredits.sort();
+  return JSON.stringify(uDebits) === JSON.stringify(cDebits) && JSON.stringify(uCredits) === JSON.stringify(cCredits);
+}
+
+function finishExam(auto = false) {
+  if (!auto && !confirm("試験を終了して採点しますか？")) return;
+  isFinished = true;
+  isPaused = false;
+  document.getElementById('finishBtn').style.display = 'none';
+  document.getElementById('pauseBtn').style.display = 'none';
+  document.getElementById('retryBtn').style.display = 'inline-block';
+
+  if (window.innerWidth <= 820) {
+    setMobilePage('answer', '14px');
+  }
+
+  if (mode === 'mistake_drill') {
+    const mistakes = getMistakePool();
+    let okCount = 0;
+    mistakes.forEach(m => {
+      if (m.kind === 'journal' && checkJournalItem(m.data)) okCount++;
+      if (m.kind === 'calc' && parseNum(userAnswers[m.data.id]) === m.data.answer) okCount++;
+    });
+    renderTab(currentTab);
+    const rightPane = document.getElementById('rightPane');
+    const banner = document.createElement('div');
+    banner.className = 'result-banner';
+    banner.innerHTML = `
+      <div style="font-size:1rem; font-weight:bold;">間違い問題集 採点結果</div>
+      <div class="score-big ${okCount === mistakes.length ? 'pass' : 'fail'}">${okCount} 問正解 / 全 ${mistakes.length} 問</div>
+      <div style="font-size:0.84rem; color:#475569;">正解した問題カードの「克服済み」を押すとリストから削除できます。</div>
+    `;
+    rightPane.prepend(banner);
+    rightPane.scrollTop = 0;
+    return;
+  }
+
+  let s1 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0;
+  let wrongItems = [];
+
+  examData.q1.forEach(item => {
+    if (checkJournalItem(item)) s1 += 4;
+    else wrongItems.push({ id: item.id, kind: 'journal', data: item });
+  });
+  examData.q2.questions.forEach(q => {
+    if (parseNum(userAnswers[q.id]) === q.answer) s2 += q.points;
+    else wrongItems.push({ id: q.id, kind: 'calc', data: q, parentTitle: examData.q2.title, parentDesc: examData.q2.description, materials: examData.q2.materials, explanation: examData.q2.explanation });
+  });
+  examData.q3.questions.forEach(q => {
+    if (parseNum(userAnswers[q.id]) === q.answer) s3 += q.points;
+    else wrongItems.push({ id: q.id, kind: 'calc', data: q, parentTitle: examData.q3.title, parentDesc: examData.q3.description, materials: examData.q3.materials, explanation: examData.q3.explanation });
+  });
+  examData.q4_1.forEach(item => {
+    if (checkJournalItem(item)) s4 += 4;
+    else wrongItems.push({ id: item.id, kind: 'journal', data: item });
+  });
+  examData.q4_2.questions.forEach(q => {
+    if (parseNum(userAnswers[q.id]) === q.answer) s4 += q.points;
+    else wrongItems.push({ id: q.id, kind: 'calc', data: q, parentTitle: examData.q4_2.title, parentDesc: examData.q4_2.description, materials: examData.q4_2.materials, explanation: examData.q4_2.explanation });
+  });
+  examData.q5.questions.forEach(q => {
+    if (parseNum(userAnswers[q.id]) === q.answer) s5 += q.points;
+    else wrongItems.push({ id: q.id, kind: 'calc', data: q, parentTitle: examData.q5.title, parentDesc: examData.q5.description, materials: examData.q5.materials, explanation: examData.q5.explanation });
+  });
+
+  saveMistakesToPool(wrongItems);
+  updateArchiveBadge();
+
+  const total = s1 + s2 + s3 + s4 + s5;
+  const passed = total >= examData.meta.passingScore;
+
+  renderTab(currentTab);
+  const rightPane = document.getElementById('rightPane');
+  const banner = document.createElement('div');
+  banner.className = 'result-banner';
+  banner.innerHTML = `
+    <div style="font-size:1rem; font-weight:bold;">採点結果</div>
+    <div class="score-big ${passed ? 'pass' : 'fail'}">${total} 点 / 100点 （${passed ? '合格！' : '不合格'}）</div>
+    <div style="font-size:0.86rem; margin-bottom:10px;">
+      第1問:${s1}/20 ｜ 第2問:${s2}/20 ｜ 第3問:${s3}/20 ｜ 第4問:${s4}/28 ｜ 第5問:${s5}/12
+    </div>
+    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+      <button class="btn-save" id="savePastExamBtn" onclick="saveCurrentAsPastExam(${total})">
+        ${isSavedCurrentResult ? '✓ 過去問として保存済み' : '過去問として保存する'}
+      </button>
+      <button class="btn-tool" onclick="openArchiveModal()">
+        間違い問題集（${wrongItems.length}問追加済）
+      </button>
+    </div>
+    <div style="font-size:0.78rem; color:#475569;">下のタブで大問を切り替えて解説を確認できます。</div>
+  `;
+  rightPane.prepend(banner);
+  rightPane.scrollTop = 0;
+}
+
+// Past Exam Archive & Mistake Pool
+function getSavedExams() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_EXAMS) || '[]'); }
+  catch (e) { return []; }
+}
+
+function saveCurrentAsPastExam(score) {
+  if (isSavedCurrentResult) return;
+  const list = getSavedExams();
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  list.unshift({
+    archiveId: 'exam_' + Date.now(),
+    savedAt: dateStr,
+    score: score,
+    title: examData.meta.title,
+    examData: examData
+  });
+  localStorage.setItem(STORAGE_KEY_EXAMS, JSON.stringify(list));
+  isSavedCurrentResult = true;
+  const btn = document.getElementById('savePastExamBtn');
+  if (btn) {
+    btn.textContent = '✓ 過去問として保存済み';
+    btn.disabled = true;
+  }
+  updateArchiveBadge();
+}
+
+function getMistakePool() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_MISTAKES) || '[]'); }
+  catch (e) { return []; }
+}
+
+function saveMistakesToPool(newWrongs) {
+  if (!newWrongs || newWrongs.length === 0) return;
+  const pool = getMistakePool();
+  const map = new Map(pool.map(item => [item.id, item]));
+  newWrongs.forEach(w => map.set(w.id, w));
+  localStorage.setItem(STORAGE_KEY_MISTAKES, JSON.stringify(Array.from(map.values())));
+}
+
+function removeMistakeById(id) {
+  const pool = getMistakePool().filter(m => m.id !== id);
+  localStorage.setItem(STORAGE_KEY_MISTAKES, JSON.stringify(pool));
+  updateArchiveBadge();
+  renderTab(currentTab);
+}
+
+function clearMistakePool() {
+  if (!confirm("ストックされている間違い問題をすべて削除しますか？")) return;
+  localStorage.removeItem(STORAGE_KEY_MISTAKES);
+  updateArchiveBadge();
+  renderArchiveModalContent();
+}
+
+function updateArchiveBadge() {
+  const exams = getSavedExams();
+  const mistakes = getMistakePool();
+  const el = document.getElementById('archiveCountBadge');
+  if (el) el.textContent = `${exams.length}/${mistakes.length}`;
+}
+
+function openArchiveModal() {
+  renderArchiveModalContent();
+  document.getElementById('archiveModal').style.display = 'flex';
+}
+
+function closeArchiveModal() {
+  document.getElementById('archiveModal').style.display = 'none';
+}
+
+function renderArchiveModalContent() {
+  const mistakes = getMistakePool();
+  const exams = getSavedExams();
+  document.getElementById('mistakeSummaryText').textContent = `現在ストックされている間違い問題：${mistakes.length}問`;
+  document.getElementById('startMistakeDrillBtn').disabled = mistakes.length === 0;
+
+  const container = document.getElementById('pastExamListContainer');
+  if (exams.length === 0) {
+    container.innerHTML = 'まだ保存された過去問はありません。「採点」後に「過去問として保存する」を押すとここに追加されます。';
+    return;
+  }
+  container.innerHTML = exams.map((ex, idx) => `
+    <div class="history-item">
+      <div>
+        <div><strong>${ex.title}</strong></div>
+        <div style="font-size:0.78rem; color:#64748b;">保存：${ex.savedAt} ／ 前回：<strong>${ex.score}点</strong></div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-primary" onclick="retrySavedExam(${idx})">再挑戦</button>
+        <button class="btn-danger-sm" onclick="deleteSavedExam(${idx})">削除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function retrySavedExam(idx) {
+  const exams = getSavedExams();
+  if (!exams[idx]) return;
+  closeArchiveModal();
+  loadExamObject(exams[idx].examData, 'normal');
+}
+
+function deleteSavedExam(idx) {
+  const exams = getSavedExams();
+  exams.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEY_EXAMS, JSON.stringify(exams));
+  updateArchiveBadge();
+  renderArchiveModalContent();
+}
+
+function startMistakeDrill() {
+  const mistakes = getMistakePool();
+  if (mistakes.length === 0) return;
+  closeArchiveModal();
+  mode = 'mistake_drill';
+  isFinished = false;
+  isPaused = false;
+  userAnswers = {};
+  singleChecked = {};
+  document.getElementById('examTitle').textContent = "間違い問題集（復習モード）";
+  document.getElementById('finishBtn').style.display = 'inline-block';
+  document.getElementById('pauseBtn').style.display = 'inline-block';
+  document.getElementById('retryBtn').style.display = 'none';
+  document.getElementById('tabBar').innerHTML = `<button class="tab-btn active mistake-tab">間違い問題集（${mistakes.length}問）</button>`;
+  updateStepButtons();
+  setMobilePage('problem', '-10px');
+  renderMistakeDrillView();
+}
+
+function loadExamObject(dataObj, targetMode = 'normal') {
+  examData = JSON.parse(JSON.stringify(dataObj));
+  mode = targetMode;
+  isFinished = false;
+  isPaused = false;
+  isSavedCurrentResult = false;
+  remainingSeconds = examData.meta.timeLimitSeconds;
+  userAnswers = {};
+  singleChecked = {};
+  flaggedTabs = { 1: false, 2: false, 3: false, 4: false, 5: false };
+  document.getElementById('finishBtn').style.display = 'inline-block';
+  document.getElementById('pauseBtn').style.display = 'inline-block';
+  document.getElementById('pauseBtn').textContent = '停止';
+  document.getElementById('retryBtn').style.display = 'none';
+  document.getElementById('tabBar').innerHTML = `
+    <button class="tab-btn active" data-tab="1" onclick="switchTab(1)">第1問</button>
+    <button class="tab-btn" data-tab="2" onclick="switchTab(2)">第2問</button>
+    <button class="tab-btn" data-tab="3" onclick="switchTab(3)">第3問</button>
+    <button class="tab-btn" data-tab="4" onclick="switchTab(4)">第4問</button>
+    <button class="tab-btn" data-tab="5" onclick="switchTab(5)">第5問</button>
+  `;
+  initHeader();
+  updateTimerDisplay();
+  switchTab(1);
+}
+
+function resetCurrentExam() {
+  if (mode === 'mistake_drill') startMistakeDrill();
+  else loadExamObject(examData, 'normal');
+}
+
+// Floating Tools & Calculator Logic
+function toggleTool(id) {
+  const el = document.getElementById(id);
+  el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+}
+
+let calcBuf = '0', calcPrev = null, calcOperator = null, calcResetNext = false;
+function updateCalc() {
+  document.getElementById('calcDisplay').textContent = Number(calcBuf).toLocaleString('ja-JP');
+}
+function calcInput(ch) {
+  if (calcResetNext) { calcBuf = '0'; calcResetNext = false; }
+  if (calcBuf === '0') calcBuf = (ch === '00') ? '0' : ch;
+  else if (calcBuf.length < 12) calcBuf += ch;
+  updateCalc();
+}
+function calcClear() {
+  calcBuf = '0'; calcPrev = null; calcOperator = null; updateCalc();
+}
+function calcOp(op) {
+  if (calcOperator && !calcResetNext) calcEval();
+  calcPrev = Number(calcBuf);
+  calcOperator = op;
+  calcResetNext = true;
+}
+function calcEval() {
+  if (calcOperator === null || calcPrev === null) return;
+  const cur = Number(calcBuf);
+  let res = 0;
+  if (calcOperator === '+') res = calcPrev + cur;
+  if (calcOperator === '-') res = calcPrev - cur;
+  if (calcOperator === '*') res = calcPrev * cur;
+  if (calcOperator === '/') res = cur !== 0 ? Math.floor(calcPrev / cur) : 0;
+  calcBuf = String(res);
+  calcOperator = null; calcPrev = null; calcResetNext = true;
+  updateCalc();
+}
+
+
+// --- Real Service Worker Registration for GitHub Pages & iOS PWA ---
+(function initPWA() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+        console.warn('SW registration skipped:', err);
+      });
+    });
+  }
+
+  function updateOnlineStatus() {
+    const badge = document.getElementById('offlineBadge');
+    if (badge) badge.style.display = navigator.onLine ? 'none' : 'inline-block';
+  }
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
+})();
+
+// Init
+initHeader();
+updateStepButtons();
+renderTab(1);
+</script>
+</body>
+</html>

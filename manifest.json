@@ -1,0 +1,24 @@
+{
+  "name": "日商簿記2級 CBT模擬試験",
+  "short_name": "簿記2級CBT",
+  "description": "日商簿記2級 ネット試験（CBT方式）模擬試験・オフライン対応PWA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b365d",
+  "theme_color": "#1b365d",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
