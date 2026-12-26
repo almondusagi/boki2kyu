@@ -1,42 +1,15 @@
-const CACHE_NAME = 'boki2-cbt-ghpages-v1';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon.png',
-  './icon.svg'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResp) => {
-          if (networkResp && networkResp.status === 200) {
-            const copy = networkResp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return networkResp;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
-  );
+// Keep existing home-screen shortcuts working while moving to grade-specific scopes.
+const root=self.registration.scope;
+self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  await caches.delete('boki2-cbt-ghpages-v1');
+  await self.clients.claim();
+  for(const c of await self.clients.matchAll({type:'window'})){
+    const u=c.url.split(/[?#]/)[0];
+    if(u===root||u===root+'index.html')await c.navigate(root+'2/');
+  }
+})()));
+self.addEventListener('fetch',e=>{
+  const u=e.request.url.split('?')[0];
+  if(e.request.mode==='navigate'&&(u===root||u===root+'index.html'))e.respondWith(Response.redirect(root+'2/',302));
 });
