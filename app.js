@@ -105,6 +105,7 @@ function home(){
   ${button('goal',`<span>今日の目標 ${icon('pen',14)}</span><span><strong>${today}</strong> / ${state.goal} 問</span>`,'goal')}${bar(today,state.goal)}</div>
   <img src="../study.svg" alt=""></section>
   ${active(last)?button('go:play/'+last,`<div>続きから <b>${titleOf(last)}</b></div><span>${state.runs[last].i+1} / ${state.runs[last].ids.length} ${icon('arrow')}</span>`,'resume'):''}
+  ${musePanel()}
   <div class="heading"><h2>学習メニュー</h2><span>2026年度対応</span></div>
   <div class="menu">${menu.map(([key,sub,num])=>button(key==='word'||key==='account'?'start:'+key:'go:'+key,`${art(key)}<span class="copy"><b>${names[key]}</b><small>${sub}</small></span><span class="meta">${active(key)?'再開':num}</span>${icon('next',19)}`,'row '+key+'Row')).join('')}</div>`;
 }
@@ -213,9 +214,10 @@ function questionRow(id,action,status){
   const q=getQ(id);
   return button(action,`<div class="copy"><small>${stages[steps[q.id].level]} ・ ${units[steps[q.id].uid].name}${only(id)?' ・ 科目のみ':''} ${state.stars[id]?' ★':''}</small><span class="excerpt">${qText(q)}</span></div>${status??''}${icon('next',17)}`,'qrow panel')
 }
+function musePanel(){return `<section class="panel musePanel"><div class="line"><b>Muse連携・学習記録</b><span id="museBadge">未連携</span></div><p class="muted">最初だけ連携キーを設定。以後は「更新」で最新の学習記録を表示。</p><div class="filters"><button type="button" id="museRefresh" class="smallbtn">更新</button><button type="button" id="museSettings" class="smallbtn">連携設定</button></div></section>`}
 function statsPage(){
   const all=Object.values(state.record),n=all.reduce((s,r)=>s+r.n,0),hits=all.reduce((s,r)=>s+r.hits,0);
-  return header(names.stats)+`<div class="panel line totals">${[[state.daily[day()]?.n||0,'今日の解答'],[n,'累計解答'],[n?Math.round(hits/n*100)+'％':'—','正答率']].map(([v,t])=>`<div><small>${t}</small><b>${v}</b></div>`).join('')}</div>
+  return header(names.stats)+musePanel()+`<div class="panel line totals">${[[state.daily[day()]?.n||0,'今日の解答'],[n,'累計解答'],[n?Math.round(hits/n*100)+'％':'—','正答率']].map(([v,t])=>`<div><small>${t}</small><b>${v}</b></div>`).join('')}</div>
   ${stageTotals()}<h3>模試の記録</h3><div class="panel">${state.scores.length?state.scores.slice(0,20).map(s=>`<div class="line"><span>${esc(s.date)}　${esc(s.title)}</span><b>${s.score}点</b></div>`).join(''):'<p>模試を採点すると得点が残ります。</p>'}</div>
   <h3>分野ごとの正答率</h3><div class="panel">${Object.entries(topics).map(([k,t])=>{
     let cnt=0,ok=0;
@@ -250,6 +252,7 @@ function start(k){
 const go=target=>{if(modal.open)modal.close(); if(location.hash==='#'+target)render();else location.hash=target};
 let screenName='',key='',run;
 function render(){
+  queueMicrotask(()=>window.museSync?.paint());
   if(modal.open)modal.close();
   [screenName,key]=(location.hash.slice(1)||'home').split('/');
   run=Object.hasOwn(state.runs,key)?state.runs[key]:null;
@@ -320,6 +323,7 @@ function checkOne(k,id){
   const q=getQ(id),d=r.drafts[id]||{},o=only(id);
   const ok=ready(q,d,o)?matches(q,d,o):null;
   r.checked[id]=ok;
+  window.museSync?.enqueue({kind:'attempt',qid:id,ok,date:day()});
   if(ok)delete state.wrong[id];else state.wrong[id]=ok===null?'skipped':true;
   if(ok===null)return;
   const rec=state.record[id]??={n:0,hits:0};
@@ -337,6 +341,7 @@ function complete(){
   if(exams[key]){
     const {score}=examScore(exams[key],run.drafts);
     state.scores.unshift({date:day(),title:titleOf(key),score});
+    window.museSync?.enqueue({kind:'score',date:day(),title:titleOf(key),score});
   }
   save();go('result/'+key)
 }
@@ -529,6 +534,7 @@ document.addEventListener('click',e=>{
     case 'flag':{
       const id=current();
       if(state.stars[id])delete state.stars[id];else state.stars[id]=true;
+      window.museSync?.enqueue({kind:'star',qid:id,on:!!state.stars[id]});
       save();el.outerHTML=flag(id);toast(state.stars[id]?'苦手に追加しました':'苦手から外しました');break
     }
     case 'choose':{

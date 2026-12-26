@@ -285,3 +285,5 @@ main.wrap{padding:17px 0 92px}
   .copymsg{margin:3px 0 0}
   #memo+.outline{margin-top:7px}
 }
+
+.musePanel{margin:14px 0;padding:14px}.musePanel #museBadge{font-size:13px;color:#52765d}.musePanel .filters{flex-wrap:wrap}.musePanel button{flex:1;min-width:100px}
