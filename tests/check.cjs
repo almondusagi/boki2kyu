@@ -40,7 +40,10 @@ function recalculate(g,bank){
     set('B5',1580*(400-390),(1580-500*3)*400,1580*390-500*3*400);
     drills(240*(700-650),1200000*.6*.4,380000+30000,1800000+900000-350000,
       (70000-40000)*.3,85000+56000+40*1200,(830-400*2)*1500,(1600-1550)*500,
-      (5000000-3800000)/5000000*100,400*(170-50),700+150*.4-100*.3,430000+10000-25000);
+      (5000000-3800000)/5000000*100,400*(170-50),700+150*.4-100*.3,430000+10000-25000,
+      500000/25,250*700-240*700,540000-(540000-500000),800000+1200000,
+      550000-500000,480000/6-450000/6,800000+150000-50000,180000-145000,
+      150000-150000*.80,400*170,148000-145000);
   }else{
     const interest=600000*.03/2;
     set('A2a','普通預金',interest,'未収利息','損益',interest);
@@ -62,17 +65,19 @@ function recalculate(g,bank){
     const total2=210000+300000+expense+500000+48000+profit2;
     assert.equal(total2,90000+460000+ar*.98+160000+480000+24000);
     set('B3',410000+50000,ar*.98,800000-160000-800000/5,expense,cost,profit2,total2);
-    drills(960000-370000,90000+120000-85000,(300*10+360*20)/30,2000-1200,400000-60000-6000+140000,88000*10/110);
+    drills(960000-370000,90000+120000-85000,(300*10+360*20)/30,2000-1200,400000-60000-6000+140000,88000*10/110,
+      95000-30000,55000-40000,2500+800,75000-15000,200000-50000,
+      240000/12,600000*3/100,150000-50000,450000/4+30000/4);
   }
   const totals=g===2?[
     120000,(148-145)*1000,480000/6+(480000-450000)/6,560000,(800000-50000+150000)*.3,
     420000+80000,9600000/4800*380,45000,
     800000,550000-50000,1000*600,72000,80000*.3,300000+12000,240000+30000,90000+650000-120000,
-    60000*.3,350000-300000,90000,(100000-80000)*.4,100000,240000*3/12,(150-147)*2000,2200,900000/5,300000,4000000*.015,300000,350000,40000,200*1000+4000,8000
+    60000*.3,350000-300000,90000,(100000-80000)*.4,100000,240000*3/12,(150-147)*2000,2200,900000/5,300000,4000000*.015,300000,350000,40000,200*1000+4000,8000,180000
   ]:[
     60000+2000,95000,48000,20000,70000,120000,210000,50000+5000,83000-82400,30000,5000*100,300000*1.01,
     400000*.02-3000,360000/5/2,900000-730000,150000,75000,9000,80000,100000,32000,40000,50000,4200,
-    160000+45000,35000,160000,80000+8000,500000*.048/4,180000,3000,2500+800,50000,8000,150000,35000,25000,120000/3
+    160000+45000,35000,160000,80000+8000,500000*.048/4,180000,3000,2500+800,50000,8000,150000,35000,25000,120000/3,20000+60000
   ];
   for(const q of bank.questions){
     if(q.type==='journal'){
@@ -90,7 +95,11 @@ for(const grade of [2,3]){
   vm.runInContext(file('core.js')+'\n'+file(grade+'/bank.js'),c);
   const bank=c.window.bank;
   recalculate(grade,bank);
-  assert.equal(bank.questions.length,grade===2?108:110);
+  assert.equal(bank.questions.length,120);
+  const extra=bank.byId[grade===2?'p17':'p09'];
+  const pairs=side=>Object.fromEntries(extra[side]);
+  assert.deepEqual(pairs('debit'),grade===2?{'売掛金':180000}:{'前受金':20000,'売掛金':80000-20000});
+  assert.deepEqual(pairs('credit'),grade===2?{'契約資産':180000}:{'売上':80000});
   for(const {table,notes} of Object.values(bank.cases)){
     if(table)assert.equal(sum(Object.values(table)),0);
     assert(notes.length>0)
@@ -134,5 +143,54 @@ for(const grade of [2,3]){
   }
   assert.equal(c.numeric('１２３，４５６'),123456);
   assert(Number.isNaN(c.numeric(''))&&Number.isNaN(c.numeric('1e5')));
+
+  const course=c.curriculum(bank);
+  assert.equal(Object.keys(course.units).length,grade===2?30:24);
+  const ids=Object.keys(bank.topics).flatMap(k=>[...course.paths[k]]);
+  assert.deepEqual(ids.sort(),Array.from(bank.questions,q=>q.id).sort());
+  for(const u of Object.values(course.units)){
+    assert([2,3].includes(u.levels.length));
+    u.levels.forEach((items,level)=>{
+      assert(items.length);
+      for(const id of items){
+        assert.equal(course.steps[id].uid,u.uid);
+        assert.equal(course.steps[id].level,level);
+        assert.equal(bank.byId[id].topic,u.topic);
+      }
+    });
+    // 各単元で基本全問正解・応用誤答→応用復習後の再集計を確認する。
+    const state={wrong:{},record:{}}, [a,b]=u.levels;
+    const summarize=()=>Array.from(u.levels,list=>c.levelReport(list,state));
+    for(const id of a)state.record[id]={ok:true,n:1,hits:1};
+    state.record[b[0]+'~']={ok:true,n:2,hits:2};
+    assert.equal(summarize()[1].attempts,0);
+    state.record[b[0]]={ok:false,n:1,hits:0};state.wrong[b[0]]=true;
+    assert.match(c.guidance(summarize()),/基本は全問正解。応用で/);
+    state.record[a[0]]={ok:false,n:2,hits:1};state.wrong[a[0]]=true;
+    assert.match(c.guidance(summarize()),/基本に誤答あり/);
+    state.wrong[a[0]]='skipped';assert.equal(summarize()[0].skipped,1);
+    state.record[b[0]]={ok:true,n:2,hits:1};delete state.wrong[b[0]];
+    assert.equal(summarize()[1].correct,1);
+    assert.equal(summarize()[1].attempts,2);
+  }
+  const wide=v=>String(v).replace(/[0-9,]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+65248));
+  for(const q of bank.questions){
+    const d={...answers[q.id]};
+    for(const k of Object.keys(d))if(/\d/.test(d[k])&&q.type!=='word')d[k]=wide(d[k]);
+    assert(c.matches(q,d,false),q.id+' 全角');
+  }
+  const cases=[
+    ['１２０，０００÷１２×６＝','60000'],['４８００００－４５００００','30000'],
+    ['（４８００００－４５００００）／６','5000'],['８００，０００×３％','24000'],
+    ['５＋２×３','21'],['５＋（２×３）','11'],['.1+.2','0.3'],['10/3*3','10'],
+    ['０×０','0'],['１２３.４５ー２３．４５','100'],['１０×（－２）','-20'],
+    ['８０＊５','400'],['２＋３＝','5'],['－３＋１','-2']
+  ];
+  for(const [expression,value] of cases){
+    assert.equal(c.calculate(expression).value,value,expression);
+    assert.equal(c.calculate(expression).approx,false)
+  }
+  assert(c.calculate('1/3').approx);
+  for(const bad of ['','1÷０','１＋','１．２．３','（１２＋３','１０円','1,23','()','10**2','abc','1=1'])assert.throws(()=>c.calculate(bad));
   console.log(grade+'級 '+bank.questions.length+'問 OK');
 }

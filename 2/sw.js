@@ -1,6 +1,6 @@
 const scope=self.registration.scope;
 const prefix='boki-biyori:'+scope+':';
-const cacheName=prefix+'20261226-2';
+const cacheName=prefix+'20261226-4';
 const urls=['./','index.html','bank.js','../style.css','../app.js','../core.js','../study.svg','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png'].map(x=>new URL(x,scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(cacheName);

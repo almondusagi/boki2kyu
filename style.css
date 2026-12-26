@@ -201,3 +201,87 @@ main.wrap{padding:17px 0 92px}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 @media(max-width:525px){.journal.long .entry{grid-template-columns:1fr}}
 .controls .textbtn+.textbtn{color:var(--muted);font-weight:500;margin-top:0}
+
+/* 単元と段階 */
+.topicActions .link{gap:1px;font-size:.87rem}
+.lessonIntro p,.advice{font-size:.91rem;margin-top:8px}
+.lesson .smallbtn{font-size:.84rem;padding:7px 13px;flex-shrink:0}
+.studySteps{margin-top:11px}
+.studyStep,.recaprow{border-top:1px solid var(--border);padding:5px 0}
+.stageBadge{display:inline-flex;align-items:center;justify-content:center;min-width:51px;font-size:.82rem;font-weight:700;border-radius:8px;line-height:1.6;padding:3px 8px;white-space:nowrap}
+.lv0{background:#def1e7;color:#155f4b}
+.lv1{background:#e4effc;color:#2a568c}
+.lv2{background:#f4e9fd;color:#72428b}
+.stepBtn,.stepMeta,.recaprow,.trail,.trail>div,.answerline{display:flex;align-items:center;gap:8px}
+.stepBtn,.recaprow{width:100%;text-align:left}
+.stepCount,.recaprow span{font-size:.87rem;font-weight:600;flex:1}
+.stepAction{display:inline-flex;align-items:center;color:var(--main);font-size:.8rem;gap:2px}
+.stepMeta{justify-content:space-between;margin:-2px 0 3px 59px}
+.stepMeta small{font-size:.78rem}
+.stepMeta .link{font-size:.8rem;min-height:40px;white-space:nowrap}
+.advice{background:var(--pale);border-radius:10px;padding:9px 13px;font-size:.84rem;color:var(--deep);line-height:1.65}
+.stageStats>div+div{border-top:1px solid var(--border);padding-top:12px;margin-top:13px}
+.stageStats .muted{margin:13px 0 0}
+.stageStats .bar{margin-bottom:4px}
+.recaprow{padding:10px 0}
+.recap>b{display:block;margin:0 0 10px}
+.trail{flex-wrap:wrap;justify-content:space-between;margin:0 0 15px}
+.trail strong{font-size:.95rem}
+.trail>div{gap:4px;color:var(--muted);font-size:.78rem}
+.levels{margin:9px 0}
+.levels button{padding:5px;font-size:.81rem}
+.levels button.chosen{background:var(--main);color:white}
+.qname{overflow-wrap:anywhere}
+.playhead .top{height:auto;min-height:62px;padding:5px 0}
+.topic .line{flex-wrap:wrap}
+.topic .line+.topicActions{margin-top:7px}
+.topic .bar{margin-bottom:4px}
+.topicActions .smallbtn{padding:7px 11px;gap:2px}
+/* 電卓・貼り付け */
+.valueTip{display:flex;width:100%;text-align:left;color:var(--main);margin:0 0 14px;padding:7px 10px;background:var(--pale);border-radius:10px;justify-content:flex-start;font-size:.86rem}
+.valueTip span:first-of-type{white-space:nowrap}
+.lastvalue{margin-left:auto;font-size:.77rem;text-align:right;font-weight:500}
+.amount{min-width:0;gap:7px}
+.amount input{flex:1}
+.amount span{font-size:.87rem}
+.pasteBtn,.copyresult{flex-shrink:0;min-width:56px;min-height:48px;padding:6px 10px;border-radius:10px;color:var(--main);background:var(--light);font-size:.89rem}
+.pasteBtn:active,.copyresult:active,.keys button.equal{background:var(--main);color:white}
+.calcbox{background:#223933;color:white;padding:12px;border-radius:14px}
+.calcintro{font-size:.74rem;color:#d5e8df;margin-bottom:5px}
+#formula{background:#355149;color:white;border:1px solid #66827c;min-height:44px;padding:8px 9px;border-radius:8px}
+#formula::placeholder{color:#cee0da;font-size:.79rem}
+.answerline{margin-top:9px}
+.display{flex:1;min-width:0;padding:2px 4px;color:white;font-size:1.42rem;line-height:1.35;overflow-wrap:anywhere}
+.calcerror{font-size:.92rem;color:#ffdfaa}
+.copyresult{min-height:44px;background:#fef5da;color:#243d36;font-size:.88rem}
+.copyresult:disabled{opacity:.43}
+.copymsg{display:block;font-size:.76rem;min-height:1.6em;line-height:1.5;color:#d5e8df;margin-top:5px}
+.keys button{min-height:48px}
+#modal:has(#formula){max-height:95vh;max-height:95dvh}
+#modal:has(#formula) .popbody{padding:12px}
+#modal:has(#formula) .pophead{padding:6px 9px 6px 14px}
+#memo{display:block}
+#memo+.outline{margin-top:9px;min-height:44px}
+@media(max-width:560px){
+  .journal .entry{grid-template-columns:1fr;gap:6px}
+  .entry select{padding-left:10px}
+  .entry+.entry{padding-top:11px;margin-top:11px;border-top:1px dashed var(--border)}
+  .journal.simple .entry+.entry{padding-top:0;border:none}
+  .journal:not(.simple){grid-template-columns:1fr;gap:12px}
+  .entry .amount input,.entry select{min-height:46px}
+  .lesson .line b{font-size:.94rem}
+  .stepMeta{margin-left:0}
+  .topicActions .link{font-size:.81rem}
+  .topicActions .smallbtn{padding:7px 10px;font-size:.84rem}
+  .levels{gap:4px}
+  .levels button{font-size:.76rem;padding:4px}
+  .qname{font-size:.87rem}
+}
+@media(max-height:720px){
+  .keys{gap:4px;margin:7px 0}
+  .keys button{min-height:44px}
+  #memo{height:50px}
+  .calcbox{padding:8px}
+  .copymsg{margin:3px 0 0}
+  #memo+.outline{margin-top:7px}
+}
