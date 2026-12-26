@@ -19,4 +19,28 @@
 <body>
 <div id="app"><noscript>JavaScriptを有効にしてください。</noscript></div>
 <dialog id="modal"></dialog><div id="notice" role="status"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const bar=document.createElement('section');
+  bar.className='wrap';bar.style.padding='12px 12px 30px';
+  const button=document.createElement('button');button.type='button';button.className='outline';
+  button.textContent='学習記録をバックアップ（2級）';
+  const tip=document.createElement('p');tip.className='muted';tip.textContent='AI連携版などへ移すためのJSONファイルを保存します。元の記録は変更しません。';
+  bar.append(button,tip);document.body.append(bar);
+  const visible=()=>{bar.hidden=!(location.hash===''||location.hash==='#home'||location.hash==='#stats')};
+  visible();window.addEventListener('hashchange',visible);
+  button.addEventListener('click',()=>{
+    try{
+      const raw=localStorage.getItem('biyori.v2.2');
+      if(!raw){tip.textContent='このアプリに保存された2級の学習記録がありません。';return;}
+      const data=JSON.parse(raw);
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'boki2-progress-v1',data},null,2)],{type:'application/json'}));
+      a.download='boki2-progress.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+      tip.textContent='バックアップを書き出しました。元の記録はそのままです。';
+    }catch{tip.textContent='学習記録を読み取れませんでした。'}
+  });
+});
+</script>
 </body></html>
