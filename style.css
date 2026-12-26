@@ -287,3 +287,8 @@ main.wrap{padding:17px 0 92px}
 }
 
 .musePanel{margin:14px 0;padding:14px}.musePanel #museBadge{font-size:13px;color:#52765d}.musePanel .filters{flex-wrap:wrap}.musePanel button{flex:1;min-width:100px}
+
+/* Keep the two Muse controls readable in both grade themes. */
+.musePanel .filters #museRefresh{background:var(--main);color:#fff;-webkit-text-fill-color:currentColor;border-color:var(--main)}
+.musePanel .filters #museSettings{background:#fff;color:var(--main);-webkit-text-fill-color:currentColor;border-color:var(--main)}
+@media(hover:hover){.musePanel .filters #museRefresh:hover{background:var(--deep);border-color:var(--deep)}.musePanel .filters #museSettings:hover{background:var(--pale)}}
